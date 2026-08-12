@@ -1,0 +1,224 @@
+<title>RoughK — Kokpit Harian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#E8E9E2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="__TAILWIND__"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      ink:  'rgb(var(--c-ink) / <alpha-value>)',
+      paper:'rgb(var(--c-paper) / <alpha-value>)',
+      card: 'rgb(var(--c-card) / <alpha-value>)',
+      hot:  'rgb(var(--c-hot) / <alpha-value>)',
+      cool: 'rgb(var(--c-cool) / <alpha-value>)',
+      sand: 'rgb(var(--c-sand) / <alpha-value>)'
+    },
+    fontFamily: {
+      disp:['"Helvetica Neue"','Helvetica','Arial','sans-serif'],
+      body:['-apple-system','BlinkMacSystemFont','"Segoe UI"','Roboto','sans-serif'],
+      mono:['ui-monospace','"SF Mono"','Menlo','Consolas','monospace']
+    }
+  }}
+}
+</script>
+<style>
+/* kertas siang: tinta hangat di atas kertas daur ulang.
+   kertas malam: tinta susu di atas aspal — buat sesi 05.30 & 21.45. */
+:root{
+  --c-ink:20 24 31; --c-paper:232 233 226; --c-card:247 247 243;
+  --c-hot:220 59 20; --c-cool:29 107 94; --c-sand:214 210 193;
+  --scrim:20 24 31; --shade:.10;
+  --c-bar:20 24 31; --c-bartext:232 233 226;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --c-ink:229 231 224; --c-paper:16 19 24; --c-card:26 30 38;
+         --c-hot:240 96 62; --c-cool:56 168 145; --c-sand:74 80 70;
+         --scrim:4 6 9; --shade:.16; --c-bar:34 40 51; --c-bartext:229 231 224; }
+}
+:root[data-theme="dark"]{ --c-ink:229 231 224; --c-paper:16 19 24; --c-card:26 30 38;
+  --c-hot:240 96 62; --c-cool:56 168 145; --c-sand:74 80 70; --scrim:4 6 9; --shade:.16; --c-bar:34 40 51; --c-bartext:229 231 224; }
+:root[data-theme="light"]{ --c-ink:20 24 31; --c-paper:232 233 226; --c-card:247 247 243;
+  --c-hot:220 59 20; --c-cool:29 107 94; --c-sand:214 210 193; --scrim:20 24 31; --shade:.10; --c-bar:20 24 31; --c-bartext:232 233 226; }
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+button,[data-row],label.check,.press{touch-action:manipulation}
+/* iOS nge-zoom kalau font input <16px — jadi di mobile semua input dipaksa 16px */
+@media (max-width:639px){
+  input,textarea,select{font-size:16px!important}
+  .safe-b{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+.press{transition:transform .09s ease}
+.press:active{transform:scale(.97)}
+[data-row]{cursor:pointer}
+@media (hover:hover){[data-row]:hover{background:rgb(var(--c-ink)/.03)}}
+/* bayangan tepi otomatis buat tabel yang lebih lebar dari layar */
+.scrollx{overflow-x:auto;
+ background:
+  linear-gradient(90deg, rgb(var(--c-card)) 40%, rgb(var(--c-card)/0)),
+  linear-gradient(90deg, rgb(var(--c-card)/0), rgb(var(--c-card)) 60%) 100% 0,
+  radial-gradient(farthest-side at 0 50%, rgb(var(--c-ink)/.2), rgb(var(--c-ink)/0)),
+  radial-gradient(farthest-side at 100% 50%, rgb(var(--c-ink)/.2), rgb(var(--c-ink)/0)) 100% 0;
+ background-repeat:no-repeat;
+ background-size:44px 100%,44px 100%,13px 100%,13px 100%;
+ background-attachment:local,local,scroll,scroll;}
+#main{animation:fadein .16s ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#main{animation:none}.press{transition:none}}
+.bnav-item[aria-selected="true"]{color:rgb(var(--c-ink))}
+.bnav-item[aria-selected="true"] .bnav-bar{background:rgb(var(--c-hot))}
+.sheet-panel{animation:sheetup .2s cubic-bezier(.16,.9,.3,1) both}
+@keyframes sheetup{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet-panel{animation:none}}
+body{background:rgb(var(--c-paper));color:rgb(var(--c-ink));font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+.disp{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.015em;line-height:.98}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.19em;text-transform:uppercase;color:rgb(var(--c-ink)/.45)}
+.hairline{border-bottom:1px dashed rgb(var(--c-ink)/.18)}
+.tabbtn{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tabbtn[aria-selected=true]{background:rgb(var(--c-ink));color:rgb(var(--c-paper))}
+input[type=checkbox]{accent-color:rgb(var(--c-cool))}
+.scrim{background:rgb(var(--scrim)/.72)}
+.bar{background:rgb(var(--c-bar));color:rgb(var(--c-bartext))}
+.bar .eyebrow,.bar th{color:rgb(var(--c-bartext)/.75)}
+:focus-visible{outline:2px solid rgb(var(--c-hot));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}*{scroll-behavior:auto!important}}
+.num{font-variant-numeric:tabular-nums}
+.slot-now{background:rgb(var(--c-hot)/var(--shade));box-shadow:inset 3px 0 0 rgb(var(--c-hot))}
+.slot-past{opacity:.5}
+.slot-done .ttl{text-decoration:line-through;opacity:.55}
+.slot-skip .ttl{text-decoration:line-through;opacity:.4;font-style:italic}
+.chip{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;padding:2px 6px;border:1px solid rgb(var(--c-ink)/.3)}
+::-webkit-scrollbar{height:6px;width:6px}::-webkit-scrollbar-thumb{background:rgb(var(--c-ink)/.2)}
+.ring{transform:rotate(-90deg);transform-origin:center}
+@keyframes pulsehot{0%,100%{opacity:1}50%{opacity:.35}}
+.blink{animation:pulsehot 1.4s infinite}
+.tnum{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+@media print{.noprint{display:none}}
+</style>
+
+<style>
+/* --- layar kunci --- */
+#gate{min-height:100dvh;display:grid;place-items:center;padding:24px}
+#gate .box{width:100%;max-width:360px}
+#gate input{width:100%;background:transparent;border:0;border-bottom:2px solid rgb(var(--c-ink)/.25);
+  padding:12px 2px;font-family:ui-monospace,Menlo,monospace;font-size:19px;letter-spacing:.12em;color:rgb(var(--c-ink))}
+#gate input:focus{outline:0;border-bottom-color:rgb(var(--c-hot))}
+#gate input::placeholder{letter-spacing:.02em;font-size:14px;color:rgb(var(--c-ink)/.3)}
+.shake{animation:shake .34s}
+@keyframes shake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(4px)}50%{transform:translateX(-6px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+
+<div id="gate">
+  <div class="box">
+    <div class="disp text-[34px] leading-none">Rough<span class="text-hot">K</span></div>
+    <p class="eyebrow mt-2">Terkunci</p>
+
+    <form id="gateForm" class="mt-7" autocomplete="on">
+      <label for="pw" class="eyebrow block mb-1">Password</label>
+      <input id="pw" type="password" inputmode="text" autocomplete="current-password"
+             placeholder="ketik password lo" autofocus spellcheck="false">
+      <label class="flex items-center gap-2.5 mt-4 cursor-pointer">
+        <input id="remember" type="checkbox" checked class="w-[19px] h-[19px]" style="width:19px;height:19px;border-bottom:0;padding:0">
+        <span class="text-[13.5px]">Ingat di perangkat ini</span>
+      </label>
+      <button id="gateBtn" type="submit"
+              class="w-full mt-5 bg-ink text-paper disp text-[17px] py-4">Buka</button>
+      <p id="gateMsg" class="text-[13px] text-hot mt-3 min-h-[20px]"></p>
+    </form>
+
+    <p class="text-[12.5px] text-ink/50 mt-8 leading-relaxed">
+      Isi halaman ini <b>terenkripsi</b> (AES-256-GCM, kunci diturunkan dari password lo lewat PBKDF2 600.000 iterasi).
+      Tanpa password yang benar, yang ada di sini cuma data acak — bukan konten yang disembunyikan.
+    </p>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+(function(){
+'use strict';
+var KEYSTORE='roughk.key';
+var $=function(s){return document.querySelector(s)};
+var b64d=function(b){var s=atob(b),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
+var b64e=function(buf){var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)};
+
+var box=null;
+try{ box=JSON.parse(document.getElementById('payload').textContent); }catch(e){}
+
+function msg(t,bad){ var m=$('#gateMsg'); m.textContent=t; m.className='text-[13px] mt-3 min-h-[20px] '+(bad?'text-hot':'text-ink/50'); }
+
+function deriveKey(pw){
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey'])
+    .then(function(base){
+      return crypto.subtle.deriveKey(
+        {name:'PBKDF2', salt:b64d(box.salt), iterations:box.iter, hash:'SHA-256'},
+        base, {name:'AES-GCM', length:256}, true, ['decrypt']);
+    });
+}
+function decryptWith(key){
+  return crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(box.iv)}, key, b64d(box.ct))
+    .then(function(buf){ return new TextDecoder().decode(buf); });
+}
+
+/* jalanin aplikasi yang udah dibuka */
+function boot(html){
+  var host=document.getElementById('app');
+  host.innerHTML=html;
+  var g=document.getElementById('gate'); if(g) g.remove();
+  var list=host.querySelectorAll('script');
+  for(var i=0;i<list.length;i++){
+    var s=document.createElement('script');
+    s.textContent=list[i].textContent;
+    document.body.appendChild(s);
+  }
+}
+
+function unlock(pw, remember){
+  return deriveKey(pw).then(function(key){
+    return decryptWith(key).then(function(html){
+      if(remember){ try{ return crypto.subtle.exportKey('raw',key).then(function(raw){
+        try{ localStorage.setItem(KEYSTORE, b64e(raw)); }catch(e){}
+        return html; }); }catch(e){} }
+      return html;
+    });
+  });
+}
+
+/* coba kunci yang tersimpan dulu */
+function tryStored(){
+  var saved=null; try{ saved=localStorage.getItem(KEYSTORE); }catch(e){}
+  if(!saved||!box) return Promise.reject();
+  return crypto.subtle.importKey('raw', b64d(saved), {name:'AES-GCM'}, true, ['decrypt'])
+    .then(decryptWith);
+}
+
+if(!box){
+  msg('Payload belum dikunci. Jalanin: node setpass.mjs', true);
+}else if(!(window.crypto&&crypto.subtle)){
+  msg('Browser ini nggak dukung Web Crypto. Buka lewat HTTPS atau browser yang lebih baru.', true);
+}else{
+  tryStored().then(boot).catch(function(){
+    try{ localStorage.removeItem(KEYSTORE); }catch(e){}
+    var f=$('#gateForm');
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var pw=$('#pw').value; if(!pw) return;
+      $('#gateBtn').disabled=true; $('#gateBtn').textContent='Membuka…'; msg('');
+      unlock(pw, $('#remember').checked).then(boot).catch(function(){
+        $('#gateBtn').disabled=false; $('#gateBtn').textContent='Buka';
+        $('#pw').value=''; $('#pw').focus();
+        msg('Password salah.', true);
+        $('#gate').classList.add('shake');
+        setTimeout(function(){ $('#gate').classList.remove('shake'); },360);
+      });
+    });
+  });
+}
+})();
+</script>

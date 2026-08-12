@@ -1,0 +1,10 @@
+# Plaintext aplikasi — CUMA ada di mesin ini, jangan pernah ke-commit.
+# Backup terenkripsinya: payload.enc (buka pakai `node unlock.mjs`).
+src/payload.html
+src/app.html
+
+dist/
+.DS_Store
+
+# Password hasil generate — jangan pernah di-commit.
+PASSWORD.txt
